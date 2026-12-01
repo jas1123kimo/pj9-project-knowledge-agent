@@ -1,0 +1,3 @@
+{"case":"BOUNDARY-1","feature":"read_attempts","unit":"attempts","accepted":4,"rejected":5,"result":"pass"}
+{"case":"BOUNDARY-2","feature":"dma_transfer","unit":"bytes","accepted":4096,"rejected":4097,"result":"pass"}
+{"case":"BOUNDARY-3","feature":"queue_depth","unit":"entries","accepted":32,"rejected":33,"result":"pass"}

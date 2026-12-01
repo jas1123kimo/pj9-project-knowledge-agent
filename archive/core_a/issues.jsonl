@@ -1,0 +1,1 @@
+{"id":"BUG-A17","feature":"dma_transfer","symptom":"舊原型將超過 4096 bytes 的長度截短。","resolution":"先檢查單筆 DMA 的上限。擴大容量後須重測 8192 與 8193 bytes 的邊界。"}

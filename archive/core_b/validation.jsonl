@@ -1,0 +1,2 @@
+{"case":"BOUNDARY-1","feature":"dma_transfer","unit":"bytes","accepted":16384,"rejected":16385,"result":"pass"}
+{"case":"BOUNDARY-2","feature":"journal_copies","unit":"copies","accepted":2,"rejected":3,"result":"pass"}

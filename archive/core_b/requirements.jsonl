@@ -1,0 +1,2 @@
+{"id":"OLD-1","feature":"dma_transfer","minimum":8192,"unit":"bytes"}
+{"id":"OLD-2","feature":"journal_copies","minimum":2,"unit":"copies"}

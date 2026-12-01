@@ -1,0 +1,3 @@
+{"feature":"read_attempts","capacity":4,"unit":"attempts","symbol":"MAX_READ_ATTEMPTS"}
+{"feature":"dma_transfer","capacity":4096,"unit":"bytes","symbol":"MAX_DMA_BYTES"}
+{"feature":"queue_depth","capacity":64,"unit":"entries","symbol":"MAX_QUEUE_ENTRIES"}

@@ -1,0 +1,3 @@
+{"id":"OLD-1","feature":"read_attempts","minimum":2,"unit":"attempts"}
+{"id":"OLD-2","feature":"dma_transfer","minimum":2048,"unit":"bytes"}
+{"id":"OLD-3","feature":"queue_depth","minimum":16,"unit":"entries"}

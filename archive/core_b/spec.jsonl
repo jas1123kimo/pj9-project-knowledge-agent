@@ -1,0 +1,2 @@
+{"feature":"dma_transfer","capacity":16384,"unit":"bytes","symbol":"MAX_DMA_BYTES"}
+{"feature":"journal_copies","capacity":2,"unit":"copies","symbol":"MAX_JOURNAL_COPIES"}
