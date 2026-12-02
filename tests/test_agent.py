@@ -1,4 +1,5 @@
 import copy
+import io
 import json
 import runpy
 import subprocess
@@ -94,12 +95,19 @@ class KnowledgeAgentTests(unittest.TestCase):
             self.assertEqual(read_json(folder / "trace.json"), self.run_analysis())
             self.assertIn("BUG-A17", (folder / "matrix.md").read_text(encoding="utf-8"))
 
-    @patch("main.subprocess.run")
-    def test_optional_model_gets_retrieved_evidence(self, run):
-        run.return_value.stdout = "請檢查 BUG-A17。"
-        self.assertIn("BUG-A17", model_note("demo", self.run_analysis()))
-        self.assertIn("core_a/firmware.py:", run.call_args.kwargs["input"])
-        self.assertNotIn("core_b/firmware.py:", run.call_args.kwargs["input"])
+    @patch.dict("os.environ", {"OPENAI_API_KEY": "unit-test-token"})
+    @patch("main.urlopen")
+    def test_optional_model_gets_retrieved_evidence(self, open_url):
+        reply = {"status": "completed", "output": [{"type": "message", "content": [
+            {"type": "output_text", "text": "請檢查 BUG-A17。"}]}]}
+        open_url.return_value = io.BytesIO(json.dumps(reply).encode())
+        self.assertIn("BUG-A17", model_note("gpt-4.1-mini", self.run_analysis()))
+        request = open_url.call_args.args[0]
+        self.assertEqual(request.full_url, "https://api.openai.com/v1/responses")
+        payload = json.loads(request.data)
+        self.assertEqual(payload["model"], "gpt-4.1-mini")
+        self.assertIn("core_a/firmware.py:", payload["input"])
+        self.assertNotIn("core_b/firmware.py:", payload["input"])
 
 
 if __name__ == "__main__":

@@ -29,11 +29,11 @@ python3 -m unittest discover -s tests -v
 - 分析保留同控制器的所有候選專案。只有規格、程式與通過的邊界紀錄一致時，才依容量判定可沿用或需修改。若完全沒有同控制器的歷史專案，列為待釐清。
 - 範例使用合成資料，支援「現有容量至少要達到需求值」的整數限制。單位與功能鍵須一致。延遲上限、自由文字語意與實體晶片驗證超出這個示範的範圍。
 
-## 更換輸入或啟用語言模型
+## 使用 OpenAI API 產生審查筆記
 
 ```sh
 python3 main.py --requirements examples/new_requirements.json --archive archive --out output
-python3 main.py --model qwen3
+python3 main.py --model gpt-4.1-mini
 ```
 
-第二個指令需要已可執行的 Ollama 和已安裝的本機模型。Python 先完成篩選與交叉核對，再把檢索結果提供給模型撰寫 `model-note.md`。模型筆記供工程師複核，判定及原始來源保存在 `trace.json`。
+第一個指令在本機比對資料。第二個指令會從環境變數 `OPENAI_API_KEY` 讀取金鑰，將本次需求、判定及檢索到的歷史證據送到 OpenAI Responses API，由 GPT 撰寫繁體中文審查筆記 `model-note.md`。判定及來源可在同一目錄的 `trace.json` 查閱。

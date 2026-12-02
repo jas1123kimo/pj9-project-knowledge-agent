@@ -2,11 +2,13 @@
 import argparse
 import ast
 import json
-import subprocess
+import os
 import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 LABELS = {
@@ -173,16 +175,35 @@ def report(trace):
 
 
 def model_note(model, trace):
-    if not model or model.startswith("-"):
-        raise ValueError("invalid model name")
-    prompt = ("請用繁體中文替工程師撰寫簡短審查筆記。以下 JSON 為檢索到的歷史證據。"
-              "按需求 ID 說明風險並引用原有檔名與行號，保留既有分類。\n"
-              + json.dumps(trace, ensure_ascii=False))
-    result = subprocess.run(["ollama", "run", model], input=prompt, text=True,
-                            capture_output=True, check=True, timeout=180)
-    if not result.stdout.strip():
-        raise ValueError("model returned an empty note")
-    return result.stdout.strip()
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        raise ValueError("set OPENAI_API_KEY to generate an OpenAI review note")
+    payload = {
+        "model": model,
+        "instructions": ("請用繁體中文替工程師撰寫簡短審查筆記。依需求 ID 說明風險，"
+                         "引用輸入證據的檔名與行號，保留既有分類。"),
+        "input": json.dumps(trace, ensure_ascii=False),
+        "store": False,
+    }
+    request = Request(
+        "https://api.openai.com/v1/responses",
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=180) as response:
+            result = json.load(response)
+    except HTTPError as exc:
+        raise ValueError(f"OpenAI request failed (HTTP {exc.code})") from exc
+    if result.get("status") != "completed":
+        raise ValueError(f"OpenAI response status: {result.get('status', 'unknown')}")
+    parts = [part["text"] for item in result.get("output", []) if item.get("type") == "message"
+             for part in item.get("content", []) if part.get("type") == "output_text"]
+    note = "\n".join(parts).strip()
+    if not note:
+        raise ValueError("OpenAI returned no review text")
+    return note
 
 
 def main():
@@ -190,7 +211,7 @@ def main():
     parser.add_argument("--requirements", type=Path, default=ROOT / "examples/new_requirements.json")
     parser.add_argument("--archive", type=Path, default=ROOT / "archive")
     parser.add_argument("--out", type=Path, default=ROOT / "output")
-    parser.add_argument("--model", help="Optional Ollama model for a supplemental review note")
+    parser.add_argument("--model", help="OpenAI model for a supplemental review note (e.g. gpt-4.1-mini)")
     args = parser.parse_args()
     trace = analyze(read_json(args.requirements), load_archive(args.archive))
     note = model_note(args.model, trace) if args.model else None
@@ -208,5 +229,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, SyntaxError, TypeError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, KeyError, SyntaxError, TypeError) as exc:
         sys.exit(f"PJ9: {exc}")
